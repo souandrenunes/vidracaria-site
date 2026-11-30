@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FTBC3GYDSZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FTBC3GYDSZ');
+</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MV9QXBV');</script>
+<!-- End Google Tag Manager -->
 <title>Diagnóstico de Vendas para Vidraçarias | AION</title>
 <meta name="description" content="Dono de vidraçaria: veja os 3 pontos que decidem se o cliente chama você ou o concorrente no Google.">
 <meta property="og:title" content="Diagnóstico de Vendas para Vidraçarias | AION">
@@ -47,6 +62,10 @@
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MV9QXBV"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 
 <h1>Dono de vidraçaria: veja os 3 pontos que decidem se o cliente chama você ou o concorrente no Google</h1>
 
@@ -94,6 +113,15 @@ cta.href = CONFIG.linkCompra;
 let api = null;   // interface comum: play, mute, unmute, seek0, time, duration
 let started = false, ctaShown = false;
 
+/* ---- Medição: avisa o GTM (dataLayer) ---- */
+window.dataLayer = window.dataLayer || [];
+const marcos = [25, 50, 75, 95], marcosEnviados = {};
+function medir(evento, extra){
+  const seg = api ? Math.round(api.time()) : 0;
+  dataLayer.push(Object.assign({event: evento, vsl_percent: undefined, vsl_segundos: seg}, extra || {}));
+}
+cta.addEventListener("click", () => medir("clique_whatsapp"));
+
 /* ---- Barra "esperta": começa rápida e desacelera, termina junto com o vídeo ---- */
 function atualizar(){
   if(!api) return;
@@ -102,7 +130,11 @@ function atualizar(){
     const p = Math.min(t / d, 1);
     fill.style.width = (Math.sin(p * Math.PI / 2) * 100) + "%";
     const alvo = CONFIG.mostrarBotaoAposSegundos || d - 1;
-    if(!ctaShown && t >= alvo){ cta.classList.add("show"); ctaShown = true; }
+    if(!ctaShown && t >= alvo){ cta.classList.add("show"); ctaShown = true; medir("vsl_botao_visivel"); }
+    if(started){
+      const pct = t / d * 100;
+      marcos.forEach(m => { if(pct >= m && !marcosEnviados[m]){ marcosEnviados[m] = true; medir("vsl_progresso", {vsl_percent: m}); } });
+    }
   }
 }
 setInterval(atualizar, 250);
@@ -113,6 +145,7 @@ unmute.addEventListener("click", () => {
   api.seek0(); api.unmute(); api.play();
   unmute.classList.add("hide");
   started = true;
+  medir("vsl_som_ativado");
 });
 
 /* ---- MODO 1: arquivo próprio ---- */
