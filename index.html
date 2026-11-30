@@ -118,7 +118,7 @@ window.dataLayer = window.dataLayer || [];
 const marcos = [25, 50, 75, 95], marcosEnviados = {};
 function medir(evento, extra){
   const seg = api ? Math.round(api.time()) : 0;
-  dataLayer.push(Object.assign({event: evento, vsl_percent: undefined, vsl_segundos: seg}, extra || {}));
+  dataLayer.push(Object.assign({event: "dl." + evento, vsl_percent: undefined, vsl_segundos: seg}, extra || {}));
 }
 cta.addEventListener("click", () => medir("clique_whatsapp"));
 
